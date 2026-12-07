@@ -3,33 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
   <title>Multimodal Document Q&A · 3D code graph</title>
-  <link rel="stylesheet" href="viewer.css">
-  <script src="viewer.js?v=2" defer></script>
+  <link rel="stylesheet" href="viewer.css?v=3">
+  <script src="viewer.js?v=3" defer></script>
 </head>
 <body data-project="multimodal-doc-rag">
-  <header>
-    <div>
-      <a id="portfolio" href="../../">Back to portfolio</a>
-      <h1 id="title">3D code graph</h1>
-      <p id="summary" role="status">Loading the code graph…</p>
-    </div>
-    <div class="actions">
-      <form id="find" role="search">
-        <label for="node-search" class="sr-only">Find a node by name</label>
-        <input id="node-search" type="search" placeholder="Find a node" required>
-        <button>Find</button>
-      </form>
-      <button id="reset" type="button">Reset view</button>
-    </div>
-  </header>
   <main>
-    <canvas id="graph" tabindex="0" aria-label="Interactive 3D code graph" aria-describedby="controls"></canvas>
-    <p id="details" aria-live="polite">Select a node to see its source file and connections.</p>
+    <h1 id="title" class="sr-only">3D code graph</h1>
+    <canvas id="graph" tabindex="0" aria-label="Interactive 3D code graph" aria-describedby="controls" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"></canvas>
+    <nav class="graph-toolbar" aria-label="Graph controls">
+      <a id="portfolio" href="../../">← Portfolio</a>
+      <button id="reset" type="button">Reset view</button>
+    </nav>
+    <p id="controls">Drag to orbit · Shift-drag to pan · Scroll or pinch to zoom</p>
   </main>
-  <footer>
-    <p id="controls">Drag to orbit · Shift-drag or right-drag to pan · Scroll or pinch to zoom · Arrow keys to rotate</p>
-  </footer>
+  <aside aria-label="Graph inspector">
+    <div class="theme" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="true">Dark</button>
+      <button type="button" data-theme-choice="system" aria-pressed="false">System</button>
+    </div>
+    <form id="find" role="search">
+      <label for="node-search" class="sr-only">Search nodes</label>
+      <input id="node-search" type="search" placeholder="Search nodes…" autocomplete="off">
+      <div id="search-results" hidden></div>
+    </form>
+    <section class="inspector">
+      <h2>Node info</h2>
+      <div id="details" aria-live="polite" data-empty>Click a node to inspect it</div>
+      <div id="connections" aria-label="Connected nodes"></div>
+    </section>
+    <section class="communities">
+      <h2>Communities</h2>
+      <label class="community"><input type="checkbox" id="toggle-all" checked> Select all</label>
+      <div id="legend"></div>
+    </section>
+    <p id="summary" role="status">Loading the code graph…</p>
+  </aside>
 </body>
 </html>
