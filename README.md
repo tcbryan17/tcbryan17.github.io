@@ -61,7 +61,14 @@ a project with `benchmarks` gets the table layout, and neighbouring projects nev
 - **Your info:** edit `PROFILE` at the top of `projects.js`.
 - **When the RAG API is deployed:** set `links.api` in `projects.js` to its base URL (`https://…`, no trailing slash). The card then swaps the "opens once the evaluation passes" note for the ask box (the recorded run stays). The API's CORS setting must allow the origin `https://tcbryan17.github.io` (methods `POST, OPTIONS`, header `Content-Type`) and expose the `Retry-After` header so the 429 message can show the wait time. The 500-character question cap in `app.js` (`ASK_MAX_CHARS`) must match the server's.
 - **When a project goes live:** set `status: "live"` and put the deployed URL in `links.demo`.
-- **Code graph:** copy a project's `docs/code-graph/graph.html` to `assets/code-graph/<repo>.html` and set `links.graph`. The card then shows an "Explore the code graph" button.
+- **Code graph:** public projects use a shared, static 3D viewer over Graphify data. To update a snapshot, run the following with the new Graphify JSON, project title, and source commit. The viewer’s public project list and `links.graph` select the corresponding JSON. Only publish graph data from public source. The RAG viewer also links to its original 2D Graphify export.
+
+  ```bash
+  uv run --with networkx==3.6.1 --with scipy==1.17.1 \
+      python scripts/export-code-graph.py /path/to/graph.json \
+      assets/code-graph/agent-orchestration.json \
+      --title 'Agent Orchestration Console' --commit SOURCE_COMMIT_SHA
+  ```
 - **When you have a new recorded run:** paste the events from the project repo's `replay/sample-run.json` into `replay.events`. For multimodal-doc-rag, `uv run python scripts/export_site_replay.py --site-dir ../portfolio-site` converts the run into events and writes its figures to `assets/replays/`. Events can carry an optional `image` path.
 
 Try the ask box before the API exists (development only, nothing here ships):

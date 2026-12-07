@@ -1,0 +1,83 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #121413;
+  color: #f1f4eb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100vh;
+  height: 100dvh;
+  margin: 0;
+}
+
+header, footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.85rem clamp(1rem, 3vw, 2.5rem);
+  background: #1b1e1b;
+}
+
+h1 { margin: 0.25rem 0; font-size: clamp(1.25rem, 3vw, 2rem); }
+p { margin: 0; }
+a { color: #d7ef8c; }
+#summary, footer { color: #b9c4b6; font-size: 0.85rem; }
+.actions, form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+input, button {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #5c6859;
+  border-radius: 0.3rem;
+  background: #252b24;
+  padding: 0.55rem 0.65rem;
+}
+
+input { width: min(10rem, 36vw); }
+button { cursor: pointer; }
+button:hover { background: #33402e; }
+:focus-visible { outline: 2px solid #d7ef8c; outline-offset: 2px; }
+
+main { position: relative; min-height: 0; overflow: hidden; }
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+canvas:active { cursor: grabbing; }
+canvas:focus-visible { outline-offset: -3px; }
+
+#details {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  background: #1b1e1beb;
+  border: 1px solid #3e4a3b;
+  border-radius: 0.3rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
