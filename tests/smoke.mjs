@@ -60,8 +60,11 @@ try {
     (links) => links.map((link) => link.href),
   );
   if (graphLinks.length !== 2) problems.push("Expected two public 3D code graphs");
+  const ragGraph = new URL("assets/code-graph/multimodal-doc-rag.html", url).href;
+  if (!graphLinks.includes(ragGraph)) problems.push("The RAG card must use the original graph URL");
   for (const graphLink of graphLinks) {
     await page.goto(graphLink, { waitUntil: "load" });
+    if (page.url() !== graphLink) problems.push(`Graph navigated away from its URL: ${graphLink}`);
     const canvas = page.locator("canvas#graph");
     await page.waitForFunction(() => /\d+ nodes/.test(document.querySelector("#summary").textContent));
     const box = await canvas.boundingBox();

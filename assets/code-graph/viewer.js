@@ -219,7 +219,8 @@ async function boot() {
     return;
   }
   const embedded = document.querySelector("#graph-data");
-  const project = new URLSearchParams(location.search).get("project");
+  const project = document.body.dataset.project ??
+    new URLSearchParams(location.search).get("project");
   let graph;
   try {
     if (embedded) {
@@ -227,11 +228,6 @@ async function boot() {
       document.querySelector("#portfolio").hidden = true;
     } else {
       if (!publicGraphs.has(project)) throw new Error("Unknown project");
-      if (project === "multimodal-doc-rag") {
-        const flat = document.querySelector("#flat");
-        flat.href = "multimodal-doc-rag.html";
-        flat.hidden = false;
-      }
       const response = await fetch(publicGraphs.get(project));
       if (!response.ok) throw new Error("Graph request failed");
       graph = await response.json();
