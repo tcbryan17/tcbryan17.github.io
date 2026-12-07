@@ -56,6 +56,38 @@ try {
     if (found === 0) problems.push(`no <section id="${id}"> on the page`);
   }
 
+  const graphLinks = await page.getByRole("link", { name: "Explore the 3D code graph" }).evaluateAll(
+    (links) => links.map((link) => link.href),
+  );
+  if (graphLinks.length !== 2) problems.push("Expected two public 3D code graphs");
+  for (const graphLink of graphLinks) {
+    await page.goto(graphLink, { waitUntil: "load" });
+    const canvas = page.locator("canvas#graph");
+    await page.waitForFunction(() => /\d+ nodes/.test(document.querySelector("#summary").textContent));
+    const box = await canvas.boundingBox();
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector("canvas#graph");
+      return canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value);
+    });
+    const initialAngles = await page.evaluate(() => [view.yaw, view.pitch]);
+    const before = await canvas.evaluate((element) => element.toDataURL());
+    await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.25);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.26, box.y + box.height * 0.37, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForFunction(({ angles, snapshot }) =>
+      view.yaw !== angles[0] && view.pitch !== angles[1] &&
+      document.querySelector("canvas#graph").toDataURL() !== snapshot,
+    { angles: initialAngles, snapshot: before });
+    await page.getByRole("button", { name: "Reset view" }).click();
+    await page.waitForFunction(([yaw, pitch]) => view.yaw === yaw && view.pitch === pitch, initialAngles);
+    await page.setViewportSize({ width: 390, height: 800 });
+    const graphFits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    if (!graphFits) problems.push(`Graph overflows the phone viewport: ${graphLink}`);
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
+  await page.goto(url, { waitUntil: "load" });
+
   await page.setViewportSize({ width: 390, height: 800 });
   const { sw, iw } = await page.evaluate(() => ({
     sw: document.documentElement.scrollWidth,

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>3D code graph</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <a id="portfolio" href="../../">Back to portfolio</a>
+      <h1 id="title">3D code graph</h1>
+      <p id="summary" role="status">Loading the code graph…</p>
+    </div>
+    <div class="actions">
+      <form id="find" role="search">
+        <label for="node-search" class="sr-only">Find a node by name</label>
+        <input id="node-search" type="search" placeholder="Find a node" required>
+        <button>Find</button>
+      </form>
+      <button id="reset" type="button">Reset view</button>
+    </div>
+  </header>
+  <main>
+    <canvas id="graph" tabindex="0" aria-label="Interactive 3D code graph" aria-describedby="controls"></canvas>
+    <p id="details" aria-live="polite">Select a node to see its source file and connections.</p>
+  </main>
+  <footer>
+    <p id="controls">Drag to orbit · Shift-drag or right-drag to pan · Scroll or pinch to zoom · Arrow keys to rotate</p>
+    <a id="flat" hidden>Open the 2D export</a>
+  </footer>
+</body>
+</html>
