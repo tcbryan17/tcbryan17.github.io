@@ -84,6 +84,21 @@ try {
     { angles: initialAngles, snapshot: before });
     await page.getByRole("button", { name: "Reset view" }).click();
     await page.waitForFunction(([yaw, pitch]) => view.yaw === yaw && view.pitch === pitch, initialAngles);
+    if (graphLink === ragGraph) {
+      const community = page.getByRole("checkbox", { name: /Eval Runner & Judge/ });
+      await community.uncheck();
+      await page.waitForFunction(() => hiddenGroups.has(0));
+      await community.check();
+      const search = page.getByRole("searchbox");
+      await search.fill("GoldItem");
+      await search.press("Enter");
+      if (!(await page.locator("#details").textContent()).includes("GoldItem")) {
+        problems.push("RAG search did not open the Graphify node inspector");
+      }
+      await page.getByRole("button", { name: "Light", exact: true }).click();
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      await page.getByRole("button", { name: "Dark", exact: true }).click();
+    }
     await page.setViewportSize({ width: 390, height: 800 });
     const graphFits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     if (!graphFits) problems.push(`Graph overflows the phone viewport: ${graphLink}`);
