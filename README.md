@@ -61,7 +61,7 @@ a project with `benchmarks` gets the table layout, and neighbouring projects nev
 - **Your info:** edit `PROFILE` at the top of `projects.js`.
 - **When the RAG API is deployed:** set `links.api` in `projects.js` to its base URL (`https://…`, no trailing slash). The card then swaps the "opens once the evaluation passes" note for the ask box (the recorded run stays). The API's CORS setting must allow the origin `https://tcbryan17.github.io` (methods `POST, OPTIONS`, header `Content-Type`) and expose the `Retry-After` header so the 429 message can show the wait time. The 500-character question cap in `app.js` (`ASK_MAX_CHARS`) must match the server's.
 - **When a project goes live:** set `status: "live"` and put the deployed URL in `links.demo`.
-- **Code graph:** public projects use a shared, static 3D viewer over Graphify data. To update a snapshot, run the following with the new Graphify JSON, project title, and source commit. The viewer’s public project list and `links.graph` select the corresponding JSON. Only publish graph data from public source. The RAG viewer also links to its original 2D Graphify export.
+- **Code graph:** public projects use a shared, static 3D viewer over Graphify data. To update a snapshot, run the following with the new Graphify JSON, project title, and source commit. The viewer’s public project list and `links.graph` select the corresponding JSON. Only publish graph data from public source. The original RAG graph URL opens the 3D viewer.
 
   ```bash
   uv run --with networkx==3.6.1 --with scipy==1.17.1 \
