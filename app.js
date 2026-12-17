@@ -53,7 +53,7 @@
     const list = el("ol", { class: "trace" }, [
       ...steps.map((e) => el("li", {}, [
         el("span", { class: "who", text: e.who }),
-        el("span", {}, [e.text, el("span", { class: "when", text: `+${seconds(e.t)}` })]),
+        el("span", {}, [e.summary || e.text, el("span", { class: "when", text: `+${seconds(e.t)}` })]),
       ])),
       a && el("li", { class: "is-on" }, [
         el("span", { class: "who", text: "answer" }),
@@ -212,9 +212,9 @@
     const ev = p.replay.events;
     const rows = ev.map((e) => el("li", {}, [
       el("span", { class: "who", text: e.who }),
-      el("span", {}, [e.text, el("span", { class: "when", text: `+${seconds(e.t)}` })]),
+      el("span", {}, [e.summary || e.text, el("span", { class: "when", text: `+${seconds(e.t)}` })]),
     ]));
-    const win = el("div", { class: "win win--trace", role: "img", "aria-label": `${p.title}, ${p.replay.label.toLowerCase()}: ${ev.map((e) => `${e.who}: ${e.text}`).join(". ")}` }, [
+    const win = el("div", { class: "win win--trace", role: "img", "aria-label": `${p.title}, ${p.replay.label.toLowerCase()}: ${ev.map((e) => `${e.who}: ${e.summary || e.text}`).join(". ")}` }, [
       el("div", { class: "win__bar", "aria-hidden": "true" }, [
         el("span", { class: "win__dots" }, [el("i"), el("i"), el("i")]),
         el("b", { text: p.title }),
@@ -608,9 +608,15 @@
       timers.push(setTimeout(() => {
         // An event may carry an image (e.g. the chart or table an answer was read from).
         const img = e.image ? el("img", { class: "ev-img", src: e.image, alt: e.alt || e.text, loading: "lazy" }) : null;
+        const content = e.summary
+          ? el("details", { class: "ev-report" }, [
+            el("summary", { text: e.summary }),
+            el("p", { text: e.text }),
+          ])
+          : el("span", { text: e.text });
         log.append(el("li", { class: `ev ${e.who}` }, [
           el("span", { class: "who", text: e.who }),
-          el("div", { class: "ev-body" }, [el("span", { text: e.text }), img]),
+          el("div", { class: "ev-body" }, [content, img]),
         ]));
         log.scrollTop = log.scrollHeight;
       }, reduced ? 0 : e.t));
