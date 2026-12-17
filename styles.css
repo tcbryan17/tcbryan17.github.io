@@ -353,6 +353,8 @@ dialog::backdrop { background: rgb(0 0 0 / .65); }
 .ev .who { font: 500 var(--t-label)/1.6 var(--font-mono); color: var(--accent); overflow: hidden; text-overflow: ellipsis; }
 .ev.user .who { color: var(--muted); }
 .ev.assistant .ev-body > span, .ev.supervisor .ev-body > span { font-weight: 500; }
+.ev-report summary { cursor: pointer; }
+.ev-report p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ev-img { display: block; width: min(100%, 432px); height: auto; margin-top: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: #fff; }
 @media (max-width: 559px) { .ev { grid-template-columns: 1fr; gap: 0; } }
 @keyframes ev-in { from { opacity: 0; transform: translateY(4px); } }
