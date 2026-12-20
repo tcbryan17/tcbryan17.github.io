@@ -7,7 +7,7 @@ This repo is the website that brings together three independent applied-AI proje
 | # | Project | What it shows | Repo | Status |
 |---|---------|---------------|------|--------|
 | 01 | Multimodal Document Q&A | RAG over SEC 10-Ks and the FAA Pilot's Handbook, including answers found only in figures, with page citations | [`multimodal-doc-rag`](https://github.com/tcbryan17/multimodal-doc-rag) | In progress: recorded run on the site, eval underway, live Q&A after deployment |
-| 02 | Agent Orchestration Console | Supervisor + specialist agents, with full tracing | [agent-orchestration](https://github.com/tcbryan17/agent-orchestration) | Recorded SEC comparison |
+| 02 | Agent Orchestration Console | Supervisor + specialist agents, with full tracing | [agent-orchestration](https://github.com/tcbryan17/agent-orchestration) | Approved SEC replay published; live panel pending backend verification |
 | 03 | LLM Gateway | One governed API in front of the other two: limits, PII redaction, injection guards, routing, audit trail | `llm-gateway` (private for now) | In progress: Phase 0 scaffold and concept stubs |
 
 ## Architecture
@@ -112,7 +112,7 @@ npm run check
 npm run smoke
 ```
 
-`.github/workflows/deploy.yml` publishes the site on every merge to `main`, after the same checks pass. It copies only an allowlist of files (`index.html`, `styles.css`, `app.js`, `projects.js`, `favicon.svg`, `share.jpg`, `assets/`) into the published artifact, so `dev/`, `tests/`, this README and `.claude` stay off the site.
+`.github/workflows/deploy.yml` publishes the site on every merge to `main`, after the same checks pass. It copies only an allowlist of files (`index.html`, `styles.css`, `app.js`, `agents.js`, `projects.js`, `favicon.svg`, `share.jpg`, `assets/`) into the published artifact, so `dev/`, `tests/`, this README and `.claude` stay off the site.
 
 One-time setup: go to **Settings → Pages → Build and deployment → Source** and choose *GitHub Actions*. Until you do, the old branch deploy keeps running. If you add a new top-level file the site needs, add it to the allowlist in `deploy.yml`.
 
@@ -123,6 +123,11 @@ Suggested: add a ruleset on `main` that requires the `CI / checks` status check 
 - [x] **01 RAG:** ingest 10-Ks and the FAA handbook, hybrid retrieval and reranking, recorded replay, reviewed dev eval set, code graph
 - [ ] **01 RAG:** eval baseline and judge calibration, held-out release check, then deploy a rate-limited live `/ask` so visitors can ask their own questions
 - [x] **02 Agents:** approved replay, expandable SEC sources, recorded evaluation and live panel
-- [ ] **02 Agents:** deploy the API and configure its HTTPS origin
+- [x] **02 Agents** Deploy the Render API and verify HTTP, presets and site CORS.
+- [ ] **02 Agents** Verify Render’s Neon connection and a live preset through approval.
+  Keep the public site on the approved replay until that test passes. The live panel is
+  in [PR #15](https://github.com/tcbryan17/tcbryan17.github.io/pull/15), and the
+  [backend deployment handoff](https://github.com/tcbryan17/agent-orchestration/blob/main/docs/deployment.md)
+  tracks the verification steps.
 - [ ] **03 Gateway:** hand-write K1 to K8 (routing, limits, accounting, redaction, guards, audit, evals), then route projects 01 and 02 through it
 - [ ] Write a short post for each project
