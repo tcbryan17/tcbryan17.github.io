@@ -72,9 +72,13 @@ window.PROJECTS = [
     ],
     stack: ["Python", "OpenRouter", "FastAPI + SSE", "Postgres"],
     pipeline: ["Task", "Supervisor", "Researcher · Analyst · Writer", "Reviewer", "Result + trace"],
-    links: { demo: "", code: "", graph: "assets/code-graph/viewer.html?project=agent-orchestration", writeup: "" },
+    links: { demo: "", api: "", code: "https://github.com/tcbryan17/agent-orchestration", graph: "assets/code-graph/viewer.html?project=agent-orchestration", writeup: "" },
     replay: {
       label: "Recorded SEC filing comparison",
+      filings: [
+        { cik: "1883685", form: "10-K", filed: "2026-02-13", accn: "0001883685-26-000013" },
+        { cik: "1635327", form: "10-K", filed: "2026-02-26", accn: "0001635327-26-000005" },
+      ],
       events: [
         { t: 0, who: "user", text: "Started the public preset run" },
         { t: 4451, who: "system", text: "Delegated to researcher" },

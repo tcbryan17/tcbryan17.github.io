@@ -7,7 +7,7 @@ This repo is the website that brings together three independent applied-AI proje
 | # | Project | What it shows | Repo | Status |
 |---|---------|---------------|------|--------|
 | 01 | Multimodal Document Q&A | RAG over SEC 10-Ks and the FAA Pilot's Handbook, including answers found only in figures, with page citations | [`multimodal-doc-rag`](https://github.com/tcbryan17/multimodal-doc-rag) | In progress: recorded run on the site, eval underway, live Q&A after deployment |
-| 02 | Agent Orchestration Console | Supervisor + specialist agents, with full tracing | `agent-orchestration` (private for now) | Planned |
+| 02 | Agent Orchestration Console | Supervisor + specialist agents, with full tracing | [agent-orchestration](https://github.com/tcbryan17/agent-orchestration) | Recorded SEC comparison |
 | 03 | LLM Gateway | One governed API in front of the other two: limits, PII redaction, injection guards, routing, audit trail | `llm-gateway` (private for now) | In progress: Phase 0 scaffold and concept stubs |
 
 ## Architecture
@@ -38,6 +38,7 @@ This repo is the website that brings together three independent applied-AI proje
 ```
 index.html     page layout (hero, approach section, footer)
 styles.css     the design system: tokens, grid, sections, buttons, motion
+agents.js      live SEC preset, progress stream and return links
 app.js         renders the hero window, project sections, diagrams and the replay player
 assets/replays/      figure images shown in recorded runs
 assets/code-graph/   interactive code graphs (graphify), linked from project cards
@@ -59,6 +60,7 @@ a project with `benchmarks` gets the table layout, and neighbouring projects nev
 ## Updating the site
 
 - **Your info:** edit `PROFILE` at the top of `projects.js`.
+- **Agents live demo.** Set the Agents entry’s `links.api` in `projects.js` to the deployed HTTPS backend origin. Keep it empty to show the approved replay alone. The panel starts the public SEC comparison on click, resumes public runs through `?run=<uuid>#agents`, and displays reports after human approval. API keys and admin tokens belong on the server. See the [backend deployment guide](https://github.com/tcbryan17/agent-orchestration/blob/main/docs/deployment.md). The comparison table uses one [synthetic evaluation](https://github.com/tcbryan17/agent-orchestration/blob/main/evals/README.md), separate from the SEC recording.
 - **When the RAG API is deployed:** set `links.api` in `projects.js` to its base URL (`https://…`, no trailing slash). The card then swaps the "opens once the evaluation passes" note for the ask box (the recorded run stays). The API's CORS setting must allow the origin `https://tcbryan17.github.io` (methods `POST, OPTIONS`, header `Content-Type`) and expose the `Retry-After` header so the 429 message can show the wait time. The 500-character question cap in `app.js` (`ASK_MAX_CHARS`) must match the server's.
 - **When a project goes live:** set `status: "live"` and put the deployed URL in `links.demo`.
 - **Code graph:** public projects use a shared, static 3D viewer over Graphify data. To update a snapshot, run the following with the new Graphify JSON, project title, and source commit. The viewer’s public project list and `links.graph` select the corresponding JSON. Only publish graph data from public source. The original RAG graph URL opens the 3D viewer. Its current snapshot preserves the original Graphify layout and colours. Use `--reference-layout` to retain captured positions for the same set of nodes.
@@ -120,6 +122,7 @@ Suggested: add a ruleset on `main` that requires the `CI / checks` status check 
 
 - [x] **01 RAG:** ingest 10-Ks and the FAA handbook, hybrid retrieval and reranking, recorded replay, reviewed dev eval set, code graph
 - [ ] **01 RAG:** eval baseline and judge calibration, held-out release check, then deploy a rate-limited live `/ask` so visitors can ask their own questions
-- [ ] **02 Agents:** supervisor and 4 workers, SSE event stream, timeline UI, cost and token tracing
+- [x] **02 Agents:** approved replay, expandable SEC sources, recorded evaluation and live panel
+- [ ] **02 Agents:** deploy the API and configure its HTTPS origin
 - [ ] **03 Gateway:** hand-write K1 to K8 (routing, limits, accounting, redaction, guards, audit, evals), then route projects 01 and 02 through it
 - [ ] Write a short post for each project

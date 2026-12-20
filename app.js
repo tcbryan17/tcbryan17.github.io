@@ -102,6 +102,41 @@
   const CORPORA = [["", "All documents"], ["10k", "10-Ks"], ["faa", "FAA handbook"]];
 
   // ---------- Project sections: neighbours never share a layout ----------
+  // Both the recording and the live API supply plain text. Build SEC links only from
+  // validated accession numbers, never from URLs in generated reports or tool output.
+  window.agentReport = function (text, filings) {
+    const report = el("div", { class: "agent-report" }, el("p", { text }));
+    if (!Array.isArray(filings)) return report;
+    const sources = el("details", { class: "agent-details" }, el("summary", { text: "SEC filings matching the report dates" }));
+    for (const filing of filings) {
+      if (!filing || !/^[0-9]{1,10}$/.test(filing.cik) || typeof filing.accn !== "string" ||
+          !/^[0-9]{10}-[0-9]{2}-[0-9]{6}$/.test(filing.accn) ||
+          !["10-K", "20-F"].includes(filing.form) || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(filing.filed)) continue;
+      const folder = filing.accn.replaceAll("-", "");
+      sources.append(el("a", {
+        href: `https://www.sec.gov/Archives/edgar/data/${filing.cik}/${folder}/${filing.accn}-index.htm`,
+        target: "_blank", rel: "noopener noreferrer", text: `${filing.form} · ${filing.filed} · ${filing.accn}`,
+      }));
+    }
+    if (sources.children.length > 1) report.prepend(sources);
+    return report;
+  };
+
+  function agentComparison() {
+    const rows = [
+      ["System", "Time", "Cost", "Calls"],
+      ["Team", "35.30 s", "$0.006662", "11"],
+      ["Single agent", "7.85 s", "$0.001340", "3"],
+    ];
+    return el("details", { class: "agent-details" }, [
+      el("summary", { text: "Compare the team with a single agent" }),
+      el("p", { text: "In one recorded test, both systems found the same fiscal period, cited the right figures and calculated the gap using synthetic filings." }),
+      el("table", {}, rows.map((row, i) => el("tr", {}, row.map((text, j) =>
+        el(i && j ? "td" : "th", { text, scope: i ? (j ? null : "row") : "col" }))))),
+      el("p", { text: "The single agent was faster and cheaper. The team also recorded how the evidence moved between agents. In a separate test, the reviewer caught a deliberately mismatched period." }),
+    ]);
+  }
+
   const list = document.getElementById("project-list");
   let prev = "";
   PROJECTS.forEach((p, i) => {
@@ -202,7 +237,18 @@
       el("ul", { class: "tags", "aria-label": "Stack" }, p.stack.map((s) => el("li", { text: s }))),
       actions(p),
     ]);
-    const visual = el("div", { class: "split__visual" }, [p.replay ? traceWindow(p) : pipeline(p), askPanel(p)]);
+    const base = p.id === "agents" && apiBase(p);
+    const visual = el("div", { class: "split__visual" }, [
+      base ? window.agentsPanel(base) : (p.replay ? traceWindow(p) : pipeline(p)),
+      ask,
+    ]);
+    if (p.id === "agents") {
+      const report = p.replay.events.at(-1);
+      text.append(el("details", { class: "agent-details" }, [
+        el("summary", { text: "Read the recorded comparison and SEC sources" }),
+        window.agentReport(report.text, p.replay.filings),
+      ]), agentComparison());
+    }
     return el("section", { class: "section project", id: p.id, style: "--h: 1", "aria-labelledby": id },
       el("div", { class: "wrap grid split" }, [text, visual]));
   }
@@ -611,7 +657,7 @@
         const content = e.summary
           ? el("details", { class: "ev-report" }, [
             el("summary", { text: e.summary }),
-            el("p", { text: e.text }),
+            window.agentReport(e.text, current.replay.filings),
           ])
           : el("span", { text: e.text });
         log.append(el("li", { class: `ev ${e.who}` }, [

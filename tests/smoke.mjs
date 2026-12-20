@@ -112,6 +112,46 @@ try {
     iw: window.innerWidth,
   }));
   if (sw > iw) problems.push(`horizontal scroll at 390px: scrollWidth ${sw} > innerWidth ${iw}`);
+  // A local API override exercises a real EventSource without a paid submission.
+  const runId = "317c7341-a630-4a6c-9e43-20c57303a8b1";
+  const api = new URL("/runs", url).href;
+  let starts = 0;
+  let approved = false;
+  await page.route(api, (route) => {
+    starts++;
+    if (route.request().postDataJSON().task_id !== "operators-aligned-revenue") problems.push("Unexpected agent task");
+    return route.fulfill({ status: 202, json: { run_id: runId } });
+  });
+  await page.route(`${api}/${runId}/events`, (route) => {
+    const events = [
+      { type: "handoff", payload: { worker: "researcher" } },
+      { type: "review", payload: { verdict: "revise" } },
+      { type: "approval", payload: { status: "requested" } },
+    ];
+    const body = events.map((event, seq) =>
+      `id: ${seq}\nevent: ${event.type}\ndata: ${JSON.stringify({ ...event, seq })}\n\n`
+    ).join("");
+    return route.fulfill({ contentType: "text/event-stream", body });
+  });
+  const report = "<img src=x onerror=alert(1)>";
+  await page.route(`${api}/${runId}`, (route) => route.fulfill({ json: {
+    status: approved ? "finished" : "awaiting_approval",
+    final_report: approved ? report : "private draft",
+    filings: [{ cik: "../secret", accn: "invalid" }],
+  } }));
+  await page.goto(`${url}?api=${new URL(url).origin}#agents`);
+  const panel = page.locator("#agents .agents");
+  await panel.locator(".agents__start").click();
+  await panel.getByText(/Waiting for human approval/).waitFor();
+  if (!(await panel.innerText()).includes("requested a revision")) problems.push("Missing revision");
+  if ((await panel.innerText()).includes("private draft")) problems.push("Draft exposed");
+  approved = true;
+  await page.reload();
+  await panel.getByText("Approved report ready.").waitFor();
+  const result = panel.locator(".agents__result");
+  if (await result.textContent() !== report || await result.locator("img, a").count()) problems.push("Unsafe report");
+  if (starts !== 1) problems.push("Reload submitted another run");
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) problems.push("Agents overflow");
 } catch (e) {
   problems.push(`smoke test crashed: ${e.message}`);
 } finally {
