@@ -10,7 +10,7 @@ const errors = [];
 const fail = (msg) => errors.push(msg);
 
 // 1. Syntax check of the scripts.
-for (const file of ["app.js", "projects.js"]) {
+for (const file of ["app.js", "agents.js", "projects.js"]) {
   try {
     execFileSync(process.execPath, ["--check", path.join(root, file)], { stdio: "pipe" });
   } catch (e) {
